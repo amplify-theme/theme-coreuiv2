@@ -6,15 +6,24 @@
             <h3 class="text-center mb-4">{{ trans('backpack::base.login') }}</h3>
             <div class="card">
                 <div class="card-body">
-                    <form class="col-md-12 p-t-10" role="form" method="POST" action="{{ route('backpack.auth.login') }}">
+                    <form class="col-md-12 p-t-10" role="form" method="POST"
+                          action="{{ route('backpack.auth.login') }}">
                         {!! csrf_field() !!}
 
                         <div class="form-group">
-                            <label class="control-label" for="{{ $username }}">{{ trans(config('backpack.base.authentication_column_name')) }}</label>
+                            <label class="control-label"
+                                   for="{{ $username }}">{{ trans(config('backpack.base.authentication_column_name')) }}</label>
 
                             <div>
                                 <div class="input-group">
-                                    <input type="text" class="form-control{{ $errors->has($username) ? ' is-invalid' : '' }}" name="{{ $username }}" value="{{ old($username) }}" id="{{ $username }}" autocomplete="{{ ($username === 'email' ? 'email' : 'username') }} webauthn">
+                                    <input type="text"
+                                           class="form-control{{ $errors->has($username) ? ' is-invalid' : '' }}"
+                                           name="{{ $username }}"
+                                           value="{{ old($username) }}"
+                                           id="{{ $username }}"
+                                           autocomplete="{{ ($username === 'email' ? 'email' : 'username') }} webauthn"
+                                           required
+                                    >
                                     <div class="input-group-append">
                                         @includeWhen(config('backpack.multi-auth.features.magic_link', false), 'backpack.multi-auth::auth._magic_link_button', ['username' => $username])
                                     </div>
@@ -30,23 +39,30 @@
 
                         <div class="form-group">
                             <label class="control-label" for="password">{{ trans('backpack::base.password') }}</label>
-
-                            <div>
-                                <input type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" name="password" id="password">
-
-                                @if ($errors->has('password'))
-                                    <span class="invalid-feedback">
+                            <div class="input-group">
+                                <input type="password"
+                                       required
+                                       class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}"
+                                       name="password" id="password">
+                                <div class="input-group-append">
+                                    <button class="btn border btn-toggle" type="button">
+                                        <i class="la la-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            @if ($errors->has('password'))
+                                <span class="invalid-feedback">
                                         <strong>{{ $errors->first('password') }}</strong>
                                     </span>
-                                @endif
-                            </div>
+                            @endif
                         </div>
 
                         <div class="form-group">
                             <div>
                                 <div class="checkbox">
                                     <label>
-                                        <input type="checkbox" name="remember"> {{ trans('backpack::base.remember_me') }}
+                                        <input type="checkbox"
+                                               name="remember"> {{ trans('backpack::base.remember_me') }}
                                     </label>
                                 </div>
                             </div>
@@ -67,11 +83,33 @@
                 @include('backpack.multi-auth::auth._socialite_login_buttons')
             @endif
             @if (backpack_users_have_email() && backpack_email_column() == 'email' && config('backpack.base.setup_password_recovery_routes', true))
-                <div class="text-center"><a href="{{ route('backpack.auth.password.reset') }}">{{ trans('backpack::base.forgot_your_password') }}</a></div>
+                <div class="text-center"><a
+                        href="{{ route('backpack.auth.password.reset') }}">{{ trans('backpack::base.forgot_your_password') }}</a>
+                </div>
             @endif
             @if (config('backpack.base.registration_open'))
-                <div class="text-center"><a href="{{ route('backpack.auth.register') }}">{{ trans('backpack::base.register') }}</a></div>
+                <div class="text-center"><a
+                        href="{{ route('backpack.auth.register') }}">{{ trans('backpack::base.register') }}</a></div>
             @endif
         </div>
     </div>
+@endsection
+
+@section('after_scripts')
+    <script>
+        document.querySelector('button.btn.btn-toggle').addEventListener('click', function () {
+            var input = document.getElementById('password');
+            var icon = this.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('la-eye');
+                icon.classList.add('la-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('la-eye-slash');
+                icon.classList.add('la-eye');
+            }
+        });
+    </script>
 @endsection
